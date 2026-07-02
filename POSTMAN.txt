@@ -1,0 +1,100 @@
+POSTMAN
+
+-API(application programming interface) testing tool.
+-desiged in 2012 
+-was designed to make api development and testing easy.
+-observes HTTP requests and responses.
+
+-need for postman
+*free of cost
+*easy to download
+*easy maintenance of test suites.
+*can built multiple apis like SOAP, REST and HTTP
+*integrated with CI/CD pipelines(Continuous Integration/Continuous Delivery/Deployment). 
+*can be integrated with newman or collection runner.
+*has big community support.
+
+
+-working with postman
+*it has four section:-
+    header
+    response
+    sidebar
+    builder
+
+
+
+-postman environment
+*imagine you have 20 api request with same url, now if the url changes, then all 20 url needs to be changed
+*environment is a collection of key- value pairs
+eg: Key (Variable Name)	         Value
+      base_url	               https://dev.example.com
+*environment variables work-- {{variable_name}}
+
+-authorization
+*applied to apis which are required to be secured.
+*done using authorization tab.
+*types of authorization
+    bearer token
+    basic auth
+
+
+-GET request
+*used to get info from the server
+*doesn't update any thing on the server
+
+
+-POST request
+*always goes with a body.
+*to append something to the server endpoints.
+*not idempotent(performing same operations multiple times gives same final result as performing it once)
+*creates new resources each time.
+
+-PUT requests
+*pass data to server for creation or modification.
+*idempotent(performing same operations multiple times gives same final result as performing it once).
+
+
+-DELETE requests
+*delete something on server.
+
+
+-CURD Operations
+create-POST-add new resource.
+update-PUT/PATCH-modify resources.
+retrieve-GET-fetch resources.
+delete-DELETE-remove resources.
+
+example:
+GET /users/1 → Retrieve user 1
+POST /users → Create a new user
+PUT /users/1 → Update user 1
+DELETE /users/1 → Delete user 1
+
+
+-Tests in postman
+*runs only after response is generated.
+*postman allows us to validate api responses automatically.
+*a test helps us to check:-
+       is status code correct?
+       is response time acceptable?
+       does response body contain expected data?
+*tests can be written in two ways using javascript
+       javascript method(older/simple)
+       function method(modern)
+*javascript method
+     syntax: tests["test name"]=condition
+     example:tests["status code should be 200"]=responseCode.code==200
+*function method
+     syntax: pm.test("test name", function(){....});
+     pm stands for postman object
+     example: pm.test("Status Code is 401", function ({ pm.response.to.have.status(401); });
+
+
+-collections in postman
+*A group of requests that have been saved and organized into folders is known as the 
+Collections.
+
+
+-parameterization in postman
+*instead of hardcoding values

@@ -1,0 +1,298 @@
+problem statement: bookstore company where people buy books online....there is a db which has details of courses, date, amount, location. only one db is handling all transactions so project team made another db for Asia only so at the end of the day they run batch jobs which will pick aisa transaction and put it in second db. problem here is we need to test if the batch which is stored is stored correctly or not. Now instead of working hard the dev team gave me api where i can send all details and check in db and give alert, here this api is ready but as a QA we just need to hit query get json and hit it to api. there is a problem here....everyday its a problem to get json format data and it becomes a repetitive job.
+
+implementation of the problem statement
+ 
+pre-requisite:
+-Set up db and create table;
+-insert data in table;
+-built query to pull asia records for a particular day.
+
+step 1:connecting the java to db 
+-created new java project
+-created java class
+-bring jar file--> which helps java to talk to MySQL, so we have to import this file into our project, or we can have it as a maven dependency.
+-converted project to maven
+-learned about maven(built in automation tool in java, used to stream line built process of java, it uses POM(project object model)to manage project structure and dependencies, automates task like compilation, testing and packaging, maintains all project configuration in a single pom.xml file
+-from browser take MySQL jdbc maven-->go on the official link and copy the code for the latest-->inside the pom file make a tag called <dependencies> and place it inside that tag
+-now we have all jars and project is ready to talk to db
+-create a new class 
+-add class.forname to load any class dynamically into the test
+
+steps explained by chatgpt
+-import java.sql.Connection;import java.sql.DriverManager;import java.sql.SQLException;
+-program starts from public static void main(String[] args)
+-use a try{...}catch(){....} block for driver missing, connection failure, sql errors
+-load MySQL driver by using forname
+    Class.forName("com.mysql.cj.jdbc.Driver");
+-create db connection using:
+Connection con = DriverManager.getConnection(
+        "jdbc:mysql://localhost:3306/BUSINESS",
+        "root",
+        "NewPassword@123"
+);
+
+-JAVA DOES NOT HAVE MYSQL SUPPORT BUILT IN, IT JUST KNOWS INTERFAACES LIKE CONNECTION, DRIVERMANAGER,STATEMENT,RESULTSET BUT IT DOESNT KNOW HOW TO TALK TO MYSQL; THATS WHY WE NEED MYSQL CONNECTORS JAR.
+-to make getters and setters use(alt fn insert).
+-use query 
+
+step2:convert create another class name it customerdetails write private varaibles, write getters and setters.this is called POJO class implementation
+
+step 3:jaction api
+-download jar
+-put it in the pom file
+-resync the project after updating pom file.
+-import com.fasterxml.jackson.databind.ObjectMapper;
+-use ObjectMapper o= new ObjectMapper()
+-use o.writeValue(new file(location,object of customerdetails))
+
+finally the json file is created for the data, but this is just for one particular data....now if we want to create it for many data
+
+step4:to create many jsonsusing array list
+-create array list
+    ArrayList <data type> a=new ArrayList();
+no remember if the array was of integer we would use that as a data type...if the array was of strings...here in this case the array is of customerdetails class therefore datatype will be customerdetails.
+
+step5:generating one json file for one row of data entry
+-make a loop
+
+step6: instead of having separate Jason files i want to merge everything in one file 
+-json editor
+-understood the structure of json 
+-Jason simple maven dependency
+-create object of JSONObject jo=new JSONObject();
+-the create {data=[]} for this use jo.put("data","");
+-import jsonarray
+-create object JSONArray js=new JSONArray();
+-create indexs(first record data)....for that we need to create json string from java object
+-put gson as a dependency
+-create Gson g=new Gson()
+-use String jsonString=g.toJson()---converts obj into string(for each data we r creating a java obj in array list and then iterating it)
+-add jsonstring to js by js.add(jsonString)
+-once json array is ready put it in data object this is done using jo.put("data",""); we have to use js instead of ""---- jo.put("data",js);
+-print jo.toJSONString(())---now when we print " is printed as \" by default but this becomes difficult so we can use apache utility for this.
+-put apache common test in the pom file as a dependency 
+-use String unescapedstring= StringEscapeUtils.unescape.java(jo.toJSONString(()));
+-print the unescaped string
+-now while converting json obj to json string each record gets "" this is the issue so for this use unescaped.replace("\"{",{);--- this means whenever you see " and { replace the whole thing by {
+-now take the modidied string and again replace("}\"","}");---this means whereever you see } and " replace it by } 
+-use filewriter file=new filewriter("filename.json"){file.write(finalstring);}
+
+step7:how to convert json back to java obj//this will be used when u want to validate the response of backend with the reponse of the frontend then there will be an api present for sure ....in this case the api will give the values in form of json...so we read that json extract the values and then we can compare the values with frontend or selenium 
+-create a class with app field so that jakson can map the fields to class.(declare all field )
+-create getters and setters (alt fn insert)
+-create another class to extract json use object mapper 
+-use objectmapper o=new objectmapper()
+-use o.readvalue("filename.json","giveclassnametowhichitshouldgetconverted");
+=save the object 
+
+*what is docker
+-helps to create containers which acts as a separate os for each application--just like vm with few differences
+-performs os level visualization
+-designed to make creat, deploy and run applications by using containers.
+-what is the use?---imagine we need chrome and firefox for different uses so we can create two different containers and install chrome on one and firefox on other
+
+*what is container and image
+-an image is a lightweight,standalone,executable package of software that includes everthing that is needed to run an application--code,runtime,system tools, libraries and setting
+-to run container--we need selenium jars,java and chrome---all this we save as an image
+-after image is created we deploy this image into the container
+-container is a runtime instantiate of an image.
+-docker file has instructions which will be scanned and make a docker image.
+-
+
+*docker hub
+-it is like GitHub where we can post images
+
+*docker install
+-installed wsl
+-check if virtualisation is enabled>task manager>performance
+-install
+-restart system
+-try to search hello world in docker hub
+
+*install selenium
+-https://www.baeldung.com/ops/selenium-docker
+here -d means run in backgrownd.
+
+*what if you dont have a browser eg firefox and you still want to run test cases...so this can be done using docker
+-sudo docker pull imagename
+-docker run -d -p 4444:4444 -v /dev/shm:/dev/shm selenium/standalone-firefox:latest
+-run tests.
+
+
+
+
+*selenium grid with dockers
+-grid-->run test in parallel at same time in multiple machines.
+-now instead of having physical machines we can have containers virtual containers..and one hub container
+-just go on docker selenium git
+-copy yml file
+-save it 
+-go on its location in cmd
+-run docker compose -f docker-compose-v3.yml up
+-to scale up use docker-compose scale
+-make test and run using testing(in python you can use pytest)
+
+here we cannot go and start the grid again n again...so now we need to automate this.
+if we want to automate any command we need to create a bat file out of it
+-open notepad and save file as dockerup.bat and save it in that folder.
+-create another class to save the code for @test for starting server
+-repeat same for dockerdown.bat
+-now to save the logs we can use docker-compose -f docker-compose.yaml up>>output.txt
+-scan the file saved to check if server is running.
+-by end of the test we have to write a script to delete the file or else it wont create new file and use old server only.
+-can use file f=new file("output.txt"); fi.delete()
+
+
+*Jenkins
+-open source automation server/software.
+-used to automate build and deployment process.
+-the developers write codes--commits in repo--dev team collects the latest source code--compile the source code--execute unit test case--code review using sonarqube--package application--create docker image--deploy the application in all environments.
+-various environment--dev--QA--UAT(user acceptance testing)--pilot--prod(production)
+-if we do this manually if there are new codes then the dev team has a lot of steps therefore we need to automate this. 
+-we create jobs to automate
+-download the war file
+-on cmd check java version
+-run java -jar locationofwarfile ( & "C:\Program Files\Java\jdk-21.0.11\bin\java.exe" -jar "C:\Users\charutas\Downloads\jenkins.war")
+-for this java lower versions were required so we installed it ith winget install oracle.jdk.21
+-checked where java got installed with where.exe java
+-used get-childitem 'pathforjava'
+-password for Jenkins: 60410b88d87043088f883c04f3a0aa67
+-go on localhost8080 put the ps
+-username: charutas
+ps: Chau@123
+-give name to the job
+-select freestyle project
+-click on use custom work space give project path.
+-in the build section select invoke grade script.
+-set goal as test
+-save and to run this just click on build now.
+
+*Jenkins pipeline
+-Jenkins pipeline is collection of jobs which brings the software from version control(eg:git) into the hands of end user(production).
+-eg there will be job for building (mvn install), job for deployment, testing to run tests, job for release. if you trigger the pipeline then all the jobs run one by one.
+-pipeline is implemented using 2 methods:
+1)jenkins build pipeline plugin
+2)jenkins pipeline project
+
+
+*agile
+-flexible and interative approach to project management and software development designed to adapt to changing requirements.
+-focuses on collaboration, customer feedback and improments.
+
+*method1: jenkins build pipeline plugin
+-go to manage plugins in jenkins
+-search and install
+-now come back to dashboard
+-click on plus icon
+-click on create pipeline
+-give name
+-when pipeline is created for the first time we need to mention the first job 
+-to add other jobs in the pipeline...create jobs...thango on the jobs...go on configuration...under triggers section....select build after other projects are built.
+-click on run
+the view will be displayed
+
+-in GitHub generate personal access tokens
+-give it to Jenkins--in setting--system--under GitHub servers--add server--use secret text--use the access token as secret text--save
+-now whenever you wanna do ci/cd of any project--click on new item--give name--freestyle project--under source code management--select git--give link for repo--give branch name as branch specifier--under build steps--since its windows--use execute windows batch command--use the following commands:( docker build . -t todo-app)
+(docker run -p 8000:8000 -d todo-app)--save and build--you can check logs--the app will be deployed on (http://127.0.0.1:8000/todos/) 
+
+-to stop Jenkins server go to the cmd which is running Jenkins and press ctrl c
+-to run it again use  & "C:\Program Files\Java\jdk-21.0.11\bin\java.exe" -jar "C:\Users\charutas\Downloads\jenkins.war"
+
+pipeline flow 
+Developer writes code
+→ Build
+→ Unit tests
+→ Deploy to Dev
+→ Smoke test
+→ Integration test
+→ Deploy to QA
+→ End-to-end testing
+→ API testing
+→ Quality check
+→ Release to Production
+
+
+
+*method2:jenkins pipeline project
+-for this a file is created called jenkinsfile
+-it stores the entire workflow as code
+-its written using groovy dsl(domain specific language)
+-there r two ways to write it
+a)declarative pipeline syntax
+b)scripted pipeline syntax
+
+-create pipeline--under definition-if you r using scripted syntax use pipeline script--if you are using declarative use pipeline script from scm(source code management)--for declarative syntax open notepad++ and write code--first lets define pipeline by using pipeline{}--all code should be inside pipeline{}--write agents inside {}--agents are basically servers of various jobs from that pipeline--if we dont have any connections use agent any--declare stages(jobs)
+
+pipeline
+{
+agent any
+stages{
+stage('stagename')
+{     
+steps{
+//commands for that job
+}
+}
+}
+}
+
+--if Jenkins is using mac than use sh
+--if windows than use bat 
+eg: bat *mvn clean*
+
+--give this notepad ++ file in a project and push it on git
+--copy link--give it in the script path
+
+
+
+*how to integrate testing data provider and excel 
+-testing data provider-->Data Provider is a feature used to run the same test method multiple times with different sets of data.
+-each set of data will be a new array sent to the test from data provider than the test will run 5 times.
+
+
+*repeated the concept of how to integrate testing data provider and excel in python
+-created folders
+-created environment python -m venv venv
+-activated environment venv\scripts\activate
+-if windows power shell is blocking the running of .ps1 scripts than run--> (Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser)
+-once this is done activate env
+- use pip install pytest openpyxl 
+-pytest is pythons testing tool and openpyxl is a library that reads/writes excel files.
+-to check the version of pytest use pytest --version
+-to check the version of openpyxl use python -c "import openpyxl; print(openpyxl.__version__)"
+-NOTE: pytest requires file names to start with test_ or end with _test.py
+-import openpyxl, pytest
+-write a function to get excel data.
+-inside the function first load the workbook using wb=openpyxl.load_workbook("location of excel")
+-grab the currently active sheet using sheet=wb.active
+-create empty list of array to save data
+-start a for loop in sheet using:
+   for row in sheet.iter_row(min_row=2, values_only=True):
+-in the loop parameters min_row=2 is where the data starts from....first row has the headers, values_only=tue means excel might give the cell block so we just want the values not the whole cell
+-append the row inside data[] using data.append(row)
+-return data it will give a list of tuples 
+-use a decorator called @pytest.mark.parametrize
+-the decorator takes the data and uses it to run test 
+-define function for testing.
+-to run test use pytest -v -s 
+-here -v shows each test name individually not just summary, and -s shows print() output.
+
+
+*GIT/GITHUB
+-version control
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
